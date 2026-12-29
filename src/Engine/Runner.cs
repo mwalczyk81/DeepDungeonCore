@@ -299,8 +299,10 @@ public sealed partial class Runner : IDisposable
         EndWitchedFight();
         ClearHealingAoE();
         EndDrainControl();
+        EndStandOffShots();
         Navmesh.Stop();
         SetWalking(false);
+        Vbm.FloorWalkOff = false;
         ReleaseVbmHolds();
         // Stop means stop: the preset's NormalMovement module would keep walking otherwise.
         Vbm.ClearPreset();
@@ -427,6 +429,7 @@ public sealed partial class Runner : IDisposable
         if (Snap.InPalace)
         {
             wasInPalace = true;
+            Vbm.FloorWalkOff = pinnedOnCairn || GameActions.BetweenAreas;
             UpdatePalace(now);
         }
         else

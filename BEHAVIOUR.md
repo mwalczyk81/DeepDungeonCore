@@ -74,28 +74,28 @@ this file changes.
 
 - Moves VBM doesn't know are dodged from the bestiary: behind it, out, in, or behind a wall.
 - An attack on one half of the room: to the free side, never behind it. When the other half comes right after, we cross over as the first one lands.
-- Traverse Tolba (Pilgrim's Traverse, 43-46): slow, but its normal attacks are very heavy. We go in to hit only while it casts, and leave two seconds before the cast ends. It is never pulled in as an extra, and nothing is pulled in while it is on us. With two of them, the target is the one our ranged attack reaches. Witched, it is harmless: tanks and melee go right up to it.
+- Traverse Tolba (Pilgrim's Traverse, 43-46): slow, but its normal attacks are very heavy. We go in to hit only while it casts, and leave two seconds before the cast ends. While it walks up, tanks, Vipers, Reapers and Samurai attack it from range. The last three do so with any monster they wait for after a pull. It is never an extra, and nothing is pulled in while it is on us. Of two, the target is the one our ranged attack reaches. Witched, it is harmless: tanks and melee go right up to it.
 - A charge that comes back along its own line (Traverse Antlion): we stay behind its start until it's back.
 - Hail of Heels (Forgiven Arrogance, Pilgrim's Traverse 73-76) lands four times: we stay behind it until the last. Out of another attack meanwhile, we go round its front.
 - Heavenly Mammoth (Heaven-on-High, 74-77): once Wooly Inspiration has landed we stay over 8 yalms away for three seconds, until Tusk Butt, which has no cast, is over.
 - A cone in front followed by one behind, the second with no marker (Creeping Combination and Poison Pollen Pair in Pilgrim's Traverse, Sewer Water in Eureka Orthos): once the first has landed we leave its back until the second one has come.
 - A blast then a ring around it, or the reverse, the second with no cast (Forgiven Spite's Circles of Ablution, Pilgrim's Traverse 72-75): we cross over in the three seconds between, and so does every other dodge.
 - On the floors where any area kills (Pilgrim's Traverse and Heaven-on-High from 51, Eureka Orthos from 31), a tank or melee stuns a monster whose area comes on top of another one.
-- Several attacks at the same time: one spot safe from all of them, not each in turn. With no such spot, clear of the first until it lands, if there is time to leave the second after. After a knockback: a new way out. A wide blast counts until we are really out of it.
+- Several attacks at once: one spot safe from all. With no such spot, clear of the first until it lands, if there is time to leave the second after. After a knockback: a new way out. A wide blast counts until we are really out of it.
 - VBM standing in an area about to land: we walk out ourselves, except on a tank. Sooner when it's two areas at once.
-- Between fights an area cast on us from afar is left at once, tanks included. Everything else waits until it lands.
+- Between fights an area cast on us from afar is left at once, tanks included. The rest waits until it lands.
 - A cross-shaped attack (Forgiven Imparity's Rockslide) is left to VBM, which steps between two arms.
 - An enrage that comes at low HP and covers the room, with no wall to hide behind (Forgiven Grudge's Crystalline Stingers): we stay on the monster and kill it.
-- Already clear of a cone: we stay there until it lands. No time to get behind the monster: the nearest way out. If its back is inside another attack: the nearest spot out of both.
+- Already clear of a cone: we stay there until it lands. No time to get behind the monster: the nearest way out, never through it. Its back inside another attack: out of both.
 - A circle that falls on a spot on the ground is left by its own middle, not by where the monster stands. After Moatmaker (Pilgrim's Traverse 36-39) a wider one comes on the same spot: we go 15 yalms away.
-- Dodges go no farther than the attack, and check walls, traps and sleeping monsters. With time to spare, the way that wakes nobody (not on a tank).
-- Nowhere to hide in time: we keep fighting, and a tank's invulnerability covers a deadly hit. A wall doesn't stop the Traverse Gnoll's Maul (81-83): with no interrupt or stun we run 26 yalms away.
+- Dodges go no farther than the attack, and check walls, traps and sleeping monsters. With time, the way that wakes nobody (not on a tank).
+- Nowhere to hide in time: we fight on, and a tank's invulnerability covers a deadly hit. A wall doesn't stop the Traverse Gnoll's Maul (81-83): with no interrupt or stun we run 26 yalms away.
 - Gazes: we fight on, then turn away for the last second and a half. A gaze shaped like a cone is left by its side. With another attack's area on us, we stop looking away a quarter of a second after the gaze.
 - Some monsters blow up once dead (Huldu on 71-74 and Dreamer on 91-98 of Pilgrim's Traverse, two in Eureka Orthos). We leave the body at once, out of its reach or 11 yalms off, and wait for the blast.
-- Pilgrim's Traverse, floor 99: Spinelash is aimed down a gold line, so it breaks no window and no gargoyle comes.
+- Pilgrim's Traverse 99: Spinelash goes down a gold line, so no window breaks. Bounds of Sin: out over the last pillar's place. Each Drain Aether gets its own touch.
 - Before a boss's push: still, where it lands us clear of puddles. Twister (Orthos 40): off it till gone, 12 s.
-- Fights near sleeping monsters move to a quiet spot and stay there, also during attacks that miss us.
-- Turned into an owlet or toad with two or more on us: we run until it ends. The HP lost as it ends (half, 30% for a toad) is blamed on no monster.
+- Fights near sleeping monsters move to a quiet spot and stay there.
+- Turned into an owlet or toad with two or more on us: we run until it ends.
 
 ## 7. Interrupts and stuns
 
@@ -140,7 +140,7 @@ this file changes.
 - Regen potions that are mostly bought (the other dungeons) wait until the fight has really hurt. In Heaven-on-High and Pilgrim's Traverse, from floor 61, a little sooner: under 75% HP with three or more on us, about 67% with two or on a boss, 50% with one. Back to half HP when too few are left to last to the boss.
 - A new one never goes over a regen with more than 3 seconds left.
 - Instant potions (Hyper, Super, Max): with ten or more, under 80% HP in a fight. With fewer, later, or under 80% too when EchoAI warns. The last two wait for 50%.
-- Resting with a regen running: no instant potion on top. Where HP doesn't come back by itself, an instant one ready within 15 seconds is waited for.
+- Resting with a regen running: no instant potion on top. Where HP doesn't come back by itself (Auto-heal Penalty, Accursed Pox), nothing is waited for but potions: an instant one ready within 15 seconds.
 - Palace of the Dead: a Super-Potion or Max-Potion you brought is drunk under 30% HP in a fight, when its cooldown allows. Main-stat potions share that cooldown and come first on bosses.
 - Main-stat potions: on bosses, on three or more past floor 50, or when the clock runs late. Not while you hold instant potions, which share the cooldown.
 - Food is eaten when Well Fed has under five minutes left: the one you picked, or the best Vitality food in the bag. A coffer waiting for a pomander to be used goes first.
@@ -170,7 +170,7 @@ this file changes.
 - Corridors the floor doesn't have are known, and walks go through the middle of the open doors.
 - No way on the map from where we stand, yet nothing between us and the goal: a few steps straight on, then the way is planned again.
 - Running into a wall is noticed in a second and a half, and the character steps to where the room is. The same wall again: we walk somewhere else ourselves the third time, or to the open exit already the second time.
-- In a fight, 6 seconds without getting to the monster: we walk to it ourselves, around the possible traps. If that wakes others, only from the third try.
+- In a fight, 6 seconds without getting to the monster: we walk to it ourselves, around the possible traps. If that wakes others, only from the third try. In reach of it but out of its sight, a corner between us: 2 seconds (4 for ranged jobs), then round to it.
 - A walk that stops tries a jump, then a way round. The spot is remembered for the floor.
 - Trap spots seen by players are added where Palantir knows few.
 - A Warrior keeps Primal Rend while a possible trap lies between us and the target: its leap sets off whatever it passes. Otherwise it goes as soon as it's ready next to the target, unless an attack is about to land on us, and Primal Ruination right after it.
@@ -188,7 +188,7 @@ this file changes.
 - Silver: from 85% HP, because some blow up. On Heaven-on-High and Pilgrim's Traverse 31-60 they're fetched from 45 yalms at 95% HP, resting first if one is near. On a climb the same goes for every floor, from 7 in Heaven-on-High, while there's room for a magicite or an incense.
 - Late, on Eureka Orthos from floor 51: a silver coffer within 10 yalms is still opened with room for a demiclone and 95% HP.
 - Silver is left with the aetherpool at 99/99, unless the dungeon's silver holds stones and there's room for one. Heaven-on-High title runs with three magicites, one of them not an Elder: it's opened while the exit's count is under 7, and if there's a magicite inside, a non-Elder one is used to make room. The free gold ones around it are still opened.
-- Gold on Palace of the Dead 101-179 with no Steel for the boss: up to 50 extra yalms.
+- Gold on Palace of the Dead 101-179 with no Steel for the boss: up to 50 extra yalms. From 131 a damage dealer's last Steel is kept for the boss, unless HP is under 25%.
 - A possible trap on every way there: tried again from other places, five times at most.
 - Monsters asleep around it: left, and taken once they're gone. A tank under Amnesia doesn't pull them out one by one when they are three or more.
 - Three of its pomander already held: one of ours is used first, if that isn't a waste (one already in effect on this floor is) and we can get to the coffer, and it is opened 2.5 seconds later. If a fight or the open exit gets in between, we go back for it within 2 minutes and 30 yalms. On floors without items it's left.
@@ -208,6 +208,7 @@ this file changes.
 - The exit's room is guessed from the map before it's in sight.
 - Monsters asleep next to the open exit are pulled one at a time until one is left. The same for two or more close together across the straight way there, seen from 40 yalms. The one chosen stays chosen until it's pulled or can't be. Tanks taking packs don't, unless one of them is a monster they fight alone (section 4): then those within 17 yalms of the exit count.
 - Attacked on the exit with the transfer nearly done: we stay and fight there.
+- On the exit and until the next floor is loaded, BossMod's walk from room to room is off: it could fail between two floors and stop working until reloaded.
 - Fake exits (Heaven-on-High): a Safety disarms them. Without one, rest to 90-95% HP before stepping on. One that does nothing is left for the other.
 - The last floor has no monsters: we walk to its exit and use it, because the climb only counts then.
 - The last boss of Eureka Orthos and Pilgrim's Traverse is on 99. We never leave from there: the way on to 100 is walked, and its exit used.
@@ -224,13 +225,13 @@ this file changes.
 - Using one roots us for about a second and a half: in a fight, never while standing in an attack that's about to land. Witching and Petrification may, because they stop the attack. A dodge that starts in that pause waits for its end before taking the stop for a wall.
 - Eureka Orthos title runs from floor 31, Auto-heal Penalty: monsters don't heal back up, so with two Storms held one goes at the start of the floor, and no Serenity after it.
 - With HP low, no Steel when the only monster on us will be dead within 4 seconds. Under 25% HP it is.
-- One that didn't go through is tried again. One used by hand or by VBM counts too.
+- One that didn't go through is tried again. Ones used by hand or by VBM count.
 - After a Petrification the monsters are stone for 20 seconds: no resting, from one to the next and a hit each, until the exit opens.
 - Palace title runs past 100, no Witching for the pack: a Rage on three monsters, or two under 75% HP; the last one on five, under 80%. Witched ones don't count.
 - Three Witchings held: one goes on two monsters already, not three. Three Rages (Palace of the Dead title runs, 21-180): one goes on a fight, from 60% HP, only with a coffer within 30 yalms that holds a fourth. When the fight ends so does the form, and that coffer is opened, from up to 80 yalms. Neither while a tank takes packs.
 - Seven minutes left and the boss not reached: the last Strength is used at once.
 - Pilgrim's Traverse, bosses: Steel and Strength are renewed before the pull unless they last seven minutes more (four with only one held), and again when they run out with the boss still up.
-- After a Concealment (exit open, monsters asleep across the way) we walk straight onto the exit and use nothing on the way: it would show us.
+- After a Concealment (exit open, monsters asleep across the way) we walk straight onto the exit, using nothing: it'd show us.
 - Heaven-on-High, up to floor 50: the last Serenity is kept, and two Raisings wait for the deep floors, except at low HP.
 - Raising goes on early in title runs. Switched off, it waits for low HP.
 - A Safety or a Sight counts only once the game has confirmed it.
@@ -238,8 +239,8 @@ this file changes.
 - Alteration (a room of mimics or mandragoras on the next floor): only with three held, on title runs, for Palace floors 21-98 and up to 58 in Heaven and Pilgrim. Never before a boss or with a Flight. A Fortune goes on the next floor.
 - Nybeth Obdilord (Palace of the Dead, 100): a Resolution for each wave of Corses. With only one, it waits for the last wave, or for our HP to fall under 50%, and a Lust goes on the first.
 - A transformation made for kills goes straight at monsters. Any transformation is left under 40% HP, the one for kills under 25% in a fight, and with three on us not in its first 5 seconds. In a form, attacks of 30% HP or more are still dodged. The one for kills is also left before a boss, and at once on a floor with knockbacks disabled.
-- Magicite and incense save a fight under 40% HP with two or more on us, under 20% with one, when no Raising is up. From floor 71, with two or more, they go sooner.
-- Whoever a stone calls (magicite, demiclone, incense) is never counted among the monsters.
+- Magicite and incense save a fight under 40% HP with two or more on us, under 20% with one, when no Raising is up. From floor 71, with two or more, they go sooner. Pilgrim title runs, from floor 61: the last Barkbalm is only for 99.
+- Whoever a stone calls is never counted among the monsters.
 - Votive candelabras (Pilgrim's Traverse) are lit on every floor, up to 45 yalms away, 80 once the way out is open (60 if guarded), unless the set runs out of time. Monsters asleep next to one die first; once the way out is open only one or two, by tanks too: at 70% HP up to floor 70, from 71 a single one at 90%. A form one gave us lights nothing. With the way out open and time to spare it's dropped for a gold coffer, a useful silver one or another candelabra within 30 yalms with nothing asleep next to it.
 - On a floor with a hidden map a Sight is used at once, or a Mazeroot from floor 61. Without either: to the closest monsters, then room to room until the way out is in sight.
 - Outside a fight, stones wait for the character to stand still. With the exit about to open (7 of 11), no demiclone is called for the floor.
