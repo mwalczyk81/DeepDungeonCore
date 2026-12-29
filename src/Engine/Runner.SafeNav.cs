@@ -230,6 +230,7 @@ public sealed unsafe partial class Runner
             rootedUntil = now + ItemRoot;
             if (p == Pomander.Raising) ArmRaising(true);
             if (p == overcapHeld && overcapCoffer != 0 && overcapFloor == floor && now - overcapAt < TimeSpan.FromSeconds(120)) MadeRoom(p, now);
+            KillFormSpent(p, now);
             Plugin.Log.Debug("Floor {Floor}: {Pomander} used, not by us (now {Count})", floor, p, Snap.Count(p));
         }
         if (!GameActions.FreeToUseItem()) lastItemBusy = now;
@@ -244,6 +245,7 @@ public sealed unsafe partial class Runner
             {
                 pomanderPending.Remove(p);
                 pomanderTookEffect.Add(p);
+                KillFormSpent(p, now);
                 if (p == Pomander.Raising) ArmRaising(true);
                 var okAsked = pomanderAsked.GetValueOrDefault(p);
                 Plugin.Log.Debug("Floor {Floor}: {Pomander} took effect ({Before} -> {Now}, {Ms:F0} ms; when asked: combat {AskCombat}, moving {AskMoving})", floor, p, before, Snap.Count(p), (now - at).TotalMilliseconds, okAsked.Combat, okAsked.Moving);

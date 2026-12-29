@@ -85,7 +85,8 @@ public sealed unsafe partial class Runner
     /// <summary>
     /// Back to normal form: low on HP on any floor (VBM transforms too), to heal, and in the form for kills where it's
     /// useless: at a boss, which takes next to nothing from it, and with knockbacks disabled. It can't drink either. A
-    /// votive's form also ends for a coffer close by, once the way out is open.
+    /// votive's form also ends for a coffer close by, once the way out is open, and the one for kills for the coffer that
+    /// replaces the pomander.
     /// </summary>
     private void LeaveUselessForm(DateTime now)
     {
@@ -93,8 +94,9 @@ public sealed unsafe partial class Runner
         // What a votive's form does with knockbacks disabled isn't known: it stays.
         var noKnockback = GameActions.HasStatus(Ids.KnockbackPenalty) && !GameActions.HasStatus(Ids.VotiveForm);
         var useless = TransformationRule.Useless(InKillForm, Snap.IsBossFloor, noKnockback);
-        var forCoffer = !useless && GameActions.HasStatus(Ids.VotiveForm) && !Snap.IsBossFloor
-                        && VotiveRule.FormDone(Snap.PassageActive, GameActions.InCombat, floorOverdue || behindSchedule, CofferForUs());
+        var forOwed = !useless && InKillForm && !GameActions.HasStatus(Ids.VotiveForm) && !Snap.IsBossFloor && FormOverForOwed;
+        var forCoffer = forOwed || (!useless && GameActions.HasStatus(Ids.VotiveForm) && !Snap.IsBossFloor
+                        && VotiveRule.FormDone(Snap.PassageActive, GameActions.InCombat, floorOverdue || behindSchedule, CofferForUs()));
         if (!GameActions.Transformed || (GameActions.HpRatio >= TransformationRule.LeaveUnder(InKillForm, GameActions.InCombat) && !useless && !forCoffer) || GameActions.IsDead
             || now - lastTransformOff < TimeSpan.FromSeconds(1)) return;
         if (!useless && !forCoffer && TransformationRule.TooSoonToLeave(InKillForm, GameActions.InCombat, (now - (transformedAt ?? now)).TotalSeconds,
@@ -104,6 +106,7 @@ public sealed unsafe partial class Runner
             Note(useless
                 ? Snap.IsBossFloor ? $"Floor {floor}: still transformed at the boss, back to normal form for the fight."
                     : $"Floor {floor}: knockbacks are disabled here and this form kills nothing, back to normal form."
+                : forOwed ? $"Floor {floor}: the fight is over, back to normal form for the {Palace.Name(owedPomander)} in the coffer."
                 : forCoffer ? $"Floor {floor}: the way out is open and a coffer or a candelabra is close, back to normal form for it."
                 : $"Floor {floor}: HP {GameActions.HpRatio:P0} while transformed, back to normal form to heal.");
     }
@@ -162,7 +165,8 @@ public sealed unsafe partial class Runner
 
     private void TransformForKills()
     {
-        var on = InKillForm && !Snap.IsBossFloor;
+        // With a coffer to go back to, no pulling on from room to room.
+        var on = InKillForm && !Snap.IsBossFloor && !(OwedIsForm && OwedCofferNear);
         if (on == killFormPullApplied) return;
         killFormPullApplied = on;
         if (on)

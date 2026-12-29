@@ -106,6 +106,13 @@ public static class CofferDetour
         => held < 3 && secondsSince < 120 && distance < 30f;
 
     /// <summary>
+    /// The same for the transformation for kills: used in a fight, which can end rooms away, and no coffer opens before the
+    /// form is over. It was only spent because this one replaces it.
+    /// </summary>
+    public static bool OwedForm(int held, double secondsSince, float distance)
+        => held < 3 && secondsSince < 300 && distance < FarReach;
+
+    /// <summary>
     /// The walk through the coffer against the straight one. With the way out not in sight yet: there and back.
     /// </summary>
     public static bool Worth(float toCoffer, float? cofferToExit, float? toExit, bool hurry, bool wanted = false)

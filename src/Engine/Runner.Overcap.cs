@@ -48,7 +48,41 @@ public sealed partial class Runner
     /// </summary>
     private bool Owed(IGameObject o)
         => o.GameObjectId == owedCoffer && owedFloor == floor && GameActions.Player is { } me
-           && CofferDetour.Owed(Snap.Count(owedPomander), (DateTime.UtcNow - owedSince).TotalSeconds, GameActions.FlatDistance(o.Position, me.Position));
+           && (OwedIsForm
+               ? CofferDetour.OwedForm(Snap.Count(owedPomander), (DateTime.UtcNow - owedSince).TotalSeconds, GameActions.FlatDistance(o.Position, me.Position))
+               : CofferDetour.Owed(Snap.Count(owedPomander), (DateTime.UtcNow - owedSince).TotalSeconds, GameActions.FlatDistance(o.Position, me.Position)));
+
+    private bool OwedIsForm => owedPomander != Pomander.None && Dungeon.Current.KillTransformation == owedPomander;
+
+    /// <summary>A coffer left with a fourth transformation for kills in it.</summary>
+    private ulong formCoffer;
+    private int formCofferFloor;
+
+    /// <summary>
+    /// Three of the transformation for kills, and a coffer close by with another: one is free for this fight, as long as we
+    /// can go back for that one.
+    /// </summary>
+    private bool KillFormWaits(IGameObject player)
+        => formCoffer != 0 && formCofferFloor == floor && !behindSchedule && !floorOverdue && Plan is { OpenChests: true }
+           && Dungeon.Current.KillTransformation is { } kill && Snap.Count(kill) >= 3
+           && Plugin.ObjectTable.SearchById(formCoffer) is { IsTargetable: true } o
+           && GameActions.FlatDistance(o.Position, player.Position) < CofferDetour.TankReach
+           && FreeToFetch(o, player.Position);
+
+    /// <summary>One transformation for kills has left the bag, whoever used it: the coffer with the next one is owed.</summary>
+    private void KillFormSpent(Pomander p, DateTime now)
+    {
+        if (formCoffer == 0 || formCofferFloor != floor || Dungeon.Current.KillTransformation != p) return;
+        overcapCoffer = formCoffer;
+        formCoffer = 0;
+        GoBackForIt(p, now);
+        Note($"Floor {floor}: going back for the {Palace.Name(p)} in that coffer after the fight.");
+    }
+
+    /// <summary>The fight is over and the coffer we owe ourselves can be fetched: the form ends for it.</summary>
+    private bool FormOverForOwed
+        => OwedIsForm && !GameActions.InCombat && OwedCofferNear
+           && Plugin.ObjectTable.SearchById(owedCoffer) is { } o && SleepersAround(o.Position, GuardRadius).Count == 0;
 
     /// <summary>Right in front of us, or nobody asleep around it nor on the way.</summary>
     private bool FreeToFetch(IGameObject o, System.Numerics.Vector3 from)
@@ -137,6 +171,7 @@ public sealed partial class Runner
             || (p == Pomander.Raising && (raisingArmed || GameActions.HasStatusNamed("Raising"))))
         {
             Plugin.Log.Debug("Floor {Floor}: {Pomander} at 3, nothing gained by using one: coffer left", floor, p);
+            if (Dungeon.Current.KillTransformation == p) (formCoffer, formCofferFloor) = (overcapCoffer, floor);
             overcapLeftAt = now;
             overcap = Pomander.None;
             return;

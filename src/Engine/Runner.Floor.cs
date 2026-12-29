@@ -2153,6 +2153,7 @@ public sealed unsafe partial class Runner
             HoardSensed = hoardSensedAt >= floorStart - TimeSpan.FromSeconds(10)
                           && !usedThisFloor.Contains(Pomander.Intuition) && hoardDugAt < floorStart,
             HoardAhead = HoardAhead,
+            KillFormWaits = KillFormWaits(player),
             GuardsAhead = GuardsAhead(player),
             MonstersNear = Plugin.ObjectTable.OfType<IBattleNpc>().Count(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && n.IsTargetable
                                                                               && GameActions.FlatDistance(n.Position, player.Position) < 40f),

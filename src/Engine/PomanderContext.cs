@@ -43,6 +43,8 @@ public sealed class PomanderContext
     public bool HoardSensed;
     /// <summary>The Accursed Hoard is in sight and we're going to dig it up, which a transformation puts off.</summary>
     public bool HoardAhead;
+    /// <summary>Three transformations for kills held, and a coffer close by with another to replace the one we'd use.</summary>
+    public bool KillFormWaits;
     /// <summary>Monsters alive within a transformation's reach (40 y), those on us included.</summary>
     public int MonstersNear;
     /// <summary>The way out is open, with this many monsters asleep by it or across our way there: 0 when it can be walked.</summary>

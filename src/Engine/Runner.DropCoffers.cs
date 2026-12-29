@@ -142,10 +142,10 @@ public sealed partial class Runner
         LookForGold();
         var coffers = Plugin.ObjectTable
             // The one we're on stays in whatever the clock says: chosen as one next to us, it isn't untried any more.
-            .Where(o => IsCoffer(o) && !SilverUseless(o) && (!shortOfTime || o.GameObjectId == dropGoing || (IsVotive(o) && !lateForVotive) || NextToUs(o) || (o.BaseId == Dungeon.Current.GoldCoffer && OnTheWayOut(o)))
+            .Where(o => IsCoffer(o) && !SilverUseless(o) && (!shortOfTime || o.GameObjectId == dropGoing || (OwedIsForm && Owed(o)) || (IsVotive(o) && !lateForVotive) || NextToUs(o) || (o.BaseId == Dungeon.Current.GoldCoffer && OnTheWayOut(o)))
                         && !coffersGivenUp.Any(p => GameActions.FlatDistance(p, o.Position) < GivenUpAround)
                         && Vector3.Distance(o.Position, player.Position) < (o.GameObjectId == dropGoing && dropFar ? CofferDetour.FarWalk
-                            : Far(o) ? CofferDetour.FarReach : Cleared(o) || FetchSilver(o) || FetchVotive(o) ? CofferDetour.Reach(FromAfar(o)) : Wanted(o) ? SilverRule.Reach : reach)
+                            : Far(o) || (OwedIsForm && Owed(o)) ? CofferDetour.FarReach : Cleared(o) || FetchSilver(o) || FetchVotive(o) ? CofferDetour.Reach(FromAfar(o)) : Wanted(o) ? SilverRule.Reach : reach)
                         && (o.GameObjectId == dropGoing || Owed(o) || FetchSilver(o) || FetchVotive(o) || OnTheWayOut(o) || FreeWhileOff(o) || NextToUs(o) || Far(o) || Cleared(o)
                             || (droppedByMobs.Contains(o.GameObjectId)
                                 && (!hurry || CofferDetour.Worth(GameActions.FlatDistance(player.Position, o.Position), null, null, hurry: true))))
@@ -236,13 +236,13 @@ public sealed partial class Runner
                                 && now - dropCloser[o.GameObjectId].At > TimeSpan.FromSeconds(3)))
                         // Within reach already: VBM's to open, as long as it still opens them.
                         && (floorOverdue || behindSchedule || chestsBlocked || chestsOffStuck || Owed(o) || Snap.PassageActive || Vector3.Distance(o.Position, player.Position) >= 2.5f)
-                        && (Owed(o) ? FreeToFetch(o, player.Position)
+                        && (Owed(o) ? FreeToFetch(o, player.Position) || (OwedIsForm && QuietToFetch(o, player.Position))
                             : QuietToFetch(o, player.Position)))
             .OrderByDescending(Owed).ThenBy(o => Vector3.Distance(o.Position, player.Position))
             .FirstOrDefault();
         if (left == null) return false;
 
-        dropFar = (!Owed(left) && BackByPath(left, player.Position)) || !(Owed(left) || FetchSilver(left) || FetchVotive(left) || OnTheWayOut(left) || FreeWhileOff(left) || NextToUs(left) || droppedByMobs.Contains(left.GameObjectId));
+        dropFar = ((!Owed(left) || OwedIsForm) && BackByPath(left, player.Position)) || !(Owed(left) || FetchSilver(left) || FetchVotive(left) || OnTheWayOut(left) || FreeWhileOff(left) || NextToUs(left) || droppedByMobs.Contains(left.GameObjectId));
         dropTried.Add(left.GameObjectId);
         dropGoing = left.GameObjectId;
         dropGoingSince = now;

@@ -225,7 +225,7 @@ this file changes.
 - One that didn't go through is tried again. One used by hand or by VBM counts too.
 - After a Petrification the monsters are stone for 20 seconds: no resting, from one to the next and a hit each, until the exit opens.
 - Palace title runs past 100, no Witching for the pack: a Rage on three monsters, or two under 75% HP; the last one on five, under 80%. Witched ones don't count.
-- Three Witchings held: one goes on two monsters already, not three. Three Rages (Palace of the Dead title runs, 21-180): one for the kills, with three monsters near, 60% HP and the Cairn still far from open. Neither while a tank takes packs.
+- Three Witchings held: one goes on two monsters already, not three. Three Rages (Palace of the Dead title runs, 21-180): one goes on a fight, from 60% HP, only with a coffer within 30 yalms that holds a fourth. When the fight ends so does the form, and that coffer is opened, from up to 80 yalms. Neither while a tank takes packs.
 - Seven minutes left and the boss not reached: the last Strength is used at once.
 - Pilgrim's Traverse, bosses: Steel and Strength are renewed before the pull unless they last seven minutes more (four with only one held), and again when they run out with the boss still up.
 - After a Concealment (exit open, monsters asleep across the way) we walk straight onto the exit and use nothing on the way: it would show us.
