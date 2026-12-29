@@ -73,10 +73,11 @@ public sealed partial class Runner
         if (!Snap.InPalace) return;
         if (message.LogMessageId is HoardSensedLog or HoardNotSensedLog)
         {
-            var own = usedThisFloor.Contains(Pomander.Intuition);
+            // Used here, not one carried over from a floor before.
+            var own = usedThisFloor.Contains(Pomander.Intuition) && pomanderLastUsed.TryGetValue(Pomander.Intuition, out var used) && used >= floorStart;
             if (message.LogMessageId == HoardSensedLog && !own) hoardSensedAt = System.DateTime.UtcNow;
             Plugin.Log.Info("Floor {Floor}: the game says the hoard is {State} ({Source})", floor,
-                message.LogMessageId == HoardSensedLog ? "here" : "not here", own ? "our Intuition" : "on its own");
+                message.LogMessageId == HoardSensedLog ? "here" : "not here", own ? "our Intuition" : "an earlier Intuition");
             return;
         }
         if (message.LogMessageId is HoardObtainedLog or HoardPartyObtainedLog)
@@ -87,6 +88,7 @@ public sealed partial class Runner
         }
         if (message.LogMessageId != HoardDiscoveredLog) return;
         hoardDugAt = System.DateTime.UtcNow;
+        intuition.HoardDug();
         Plugin.Log.Info("Floor {Floor}: the Accursed Hoard is found, its coffer is there to open", floor);
     }
 }

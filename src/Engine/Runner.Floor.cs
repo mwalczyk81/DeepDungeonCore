@@ -317,6 +317,7 @@ public sealed unsafe partial class Runner
         usedLastFloor.Clear();
         if (newFloor == previous + 1) usedLastFloor.UnionWith(usedThisFloor);
         usedThisFloor.Clear();
+        intuition.NewFloor(previous, newFloor);
         engaged.Clear();
         engagedIds.Clear();
         openedWithPotion.Clear();
@@ -2097,19 +2098,31 @@ public sealed unsafe partial class Runner
 
     private DateTime lateBagLogged = DateTime.MinValue;
 
+    private readonly IntuitionCarry intuition = new();
+
+    /// <summary>
+    /// One from a floor before, or from before a plugin reload, is still at work: none is used on this floor, and a hoard the
+    /// game says is here is shown to us already, to be dug up like any other.
+    /// </summary>
+    private void CarryIntuition()
+    {
+        // Dug up here, it's over, whatever the game still marks.
+        var shown = hoardDugAt < floorStart && (hoardSensedAt >= floorStart - TimeSpan.FromSeconds(10) || Snap.Active(Pomander.Intuition));
+        if (shown) intuition.Started();
+        if (!intuition.AtWork) return;
+        if (usedThisFloor.Add(Pomander.Intuition))
+            Plugin.Log.Info("Floor {Floor}: an Intuition is still at work, no other one until a hoard is dug up", floor);
+        if (shown) pomanderTookEffect.Add(Pomander.Intuition);
+    }
+
     private void UsePomanders(DateTime now)
     {
+        CarryIntuition();
         if (Plan == null || Run == null) return;
         if (now - lastPomander < TimeSpan.FromSeconds(2.5)) return;
         if (!GameActions.Ready || GameActions.Occupied) return;
         if (now - floorStart < TimeSpan.FromSeconds(2)) return;
         if (now < stoneClearsUntil) return;
-        // In effect without us having seen it used (a plugin reload, or used before we started): a second one is wasted.
-        if (Snap.Active(Pomander.Intuition) && usedThisFloor.Add(Pomander.Intuition))
-        {
-            pomanderTookEffect.Add(Pomander.Intuition);
-            Plugin.Log.Info("Floor {Floor}: an Intuition is already in effect", floor);
-        }
         // Using one stops us for a second or more: not on the way to cover.
         if (dodgeHeld && hideGoal != null && Navmesh.Busy) return;
 

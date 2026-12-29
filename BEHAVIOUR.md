@@ -195,7 +195,8 @@ this file changes.
 
 ## 13. Accursed Hoard
 
-- After an Intuition the hoard is dug up before leaving the floor, if there are three free bag slots and a way without traps.
+- An Intuition goes on from floor to floor until a hoard is dug up: no other one is used until then.
+- After an Intuition, also one from a floor before, the hoard is dug up before leaving the floor, if there are three free bag slots and a way without traps.
 - Seen up to 100 yalms away. Out of sight again, we go back to it once it shows.
 - Monsters asleep on the way there are pulled out from range first, one at a time. A tank taking packs walks in.
 - It gets 45 seconds, fights not counted. Not on boss floors nor behind schedule.

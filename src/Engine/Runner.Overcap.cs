@@ -166,7 +166,7 @@ public sealed partial class Runner
         // An Alteration only where its mimics are worth meeting, and no Flight after one: it would empty the changed room.
         var alters = Run?.Kind == RunKind.Title && AlterRule.Worth(floor, Snap.Count(p), Dungeon.Current.AlteredFloors, behindSchedule, usedThisFloor);
         if (Array.IndexOf(Dungeon.Current.Transformations, p) >= 0 || p is Pomander.Witching or Pomander.Storms or Pomander.Petrification
-            || OvercapRule.AlreadyWorking(p, usedThisFloor, Snap.Active(p))
+            || OvercapRule.AlreadyWorking(p, usedThisFloor, Snap.Active(p) || (p == Pomander.Intuition && intuition.AtWork))
             || (p == Pomander.Alteration && !alters) || (p == Pomander.Flight && usedThisFloor.Contains(Pomander.Alteration))
             || (p == Pomander.Raising && (raisingArmed || GameActions.HasStatusNamed("Raising"))))
         {

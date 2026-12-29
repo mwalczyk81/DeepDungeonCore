@@ -39,7 +39,7 @@ public sealed class PomanderContext
     public HashSet<Pomander> UsedThisFloor = [];
     /// <summary>An Alteration was used on the floor before: a Fortune makes its mimics leave coffers.</summary>
     public bool Altered;
-    /// <summary>The game said "You sense the Accursed Hoard calling you..." on entering this floor.</summary>
+    /// <summary>The game said "You sense the Accursed Hoard calling you..." on entering this floor: an Intuition is at work already (<see cref="IntuitionCarry"/>).</summary>
     public bool HoardSensed;
     /// <summary>The Accursed Hoard is in sight and we're going to dig it up, which a transformation puts off.</summary>
     public bool HoardAhead;
