@@ -25,6 +25,17 @@ public static class TransformationRule
     public static bool TooSoonToLeave(bool formForKills, bool inCombat, double secondsIn, int onUs)
         => formForKills && inCombat && onUs >= 3 && secondsIn < 5;
 
+    /// <summary>From its coffer, a monster farther than this isn't gone after: the way back has to stay short enough.</summary>
+    public const float FromCoffer = 60f;
+
+    /// <summary>
+    /// The form for kills was only spent because a coffer replaces it. It goes on to the next monster first, while kills still
+    /// count: ended with the first fight it was worth one kill. Not with too little of it left for another fight, nor when no
+    /// fight has come for a while.
+    /// </summary>
+    public static bool KillsOn(bool passageOpen, float hp, float secondsLeft, double idleSeconds, bool preyNear)
+        => !passageOpen && preyNear && hp >= 0.6f && secondsLeft >= 6f && idleSeconds < 8;
+
     /// <summary>One left the bag as we transformed, and we hadn't asked for it: VBM's Auto-poms or the player used it.</summary>
     public static bool NotOurs(DateTime leftBag, DateTime transformed, DateTime? asked)
         => (leftBag - transformed).Duration() < TimeSpan.FromSeconds(5) && (asked == null || leftBag - asked > TimeSpan.FromSeconds(10));

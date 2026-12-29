@@ -79,10 +79,32 @@ public sealed partial class Runner
         Note($"Floor {floor}: going back for the {Palace.Name(p)} in that coffer after the fight.");
     }
 
-    /// <summary>The fight is over and the coffer we owe ourselves can be fetched: the form ends for it.</summary>
+    /// <summary>The fight is over, nothing is left to kill nearby and the coffer we owe ourselves can be fetched: the form ends for it.</summary>
     private bool FormOverForOwed
         => OwedIsForm && !GameActions.InCombat && OwedCofferNear
-           && Plugin.ObjectTable.SearchById(owedCoffer) is { } o && SleepersAround(o.Position, GuardRadius).Count == 0;
+           && Plugin.ObjectTable.SearchById(owedCoffer) is { } o && SleepersAround(o.Position, GuardRadius).Count == 0
+           && !FormKillsOn(o);
+
+    private DateTime formKillsNoted = DateTime.MinValue;
+
+    private bool FormKillsOn(IGameObject coffer)
+    {
+        if (GameActions.Player is not { } me || transformedAt is not { } since) return false;
+        var prey = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && n.IsTargetable && !NeverWake(n) && !KeptAtRange(n)
+                        && GameActions.FlatDistance(n.Position, me.Position) < DropReach
+                        && GameActions.FlatDistance(n.Position, coffer.Position) < TransformationRule.FromCoffer)
+            .MinBy(n => GameActions.FlatDistance(n.Position, me.Position));
+        var left = GameActions.BuffLeft(Ids.Transfigured, "Transfigured");
+        var on = TransformationRule.KillsOn(Snap.PassageActive, GameActions.HpRatio, left,
+            (DateTime.UtcNow - (foughtAt > since ? foughtAt : since)).TotalSeconds, prey != null);
+        if (on && formKillsNoted != since)
+        {
+            formKillsNoted = since;
+            Note($"Floor {floor}: still transformed ({left:F0} s left), on to {prey!.En()} before the coffer.");
+        }
+        return on;
+    }
 
     /// <summary>Right in front of us, or nobody asleep around it nor on the way.</summary>
     private bool FreeToFetch(IGameObject o, System.Numerics.Vector3 from)
@@ -171,6 +193,9 @@ public sealed partial class Runner
             || (p == Pomander.Raising && (raisingArmed || GameActions.HasStatusNamed("Raising"))))
         {
             Plugin.Log.Debug("Floor {Floor}: {Pomander} at 3, nothing gained by using one: coffer left", floor, p);
+            // Whichever walk took us to it: the one by the way out was opened a second time, with a monster killed for it.
+            dropTried.Add(overcapCoffer);
+            cairnCoffersTried.Add(overcapCoffer);
             if (Dungeon.Current.KillTransformation == p) (formCoffer, formCofferFloor) = (overcapCoffer, floor);
             overcapLeftAt = now;
             overcap = Pomander.None;

@@ -101,6 +101,7 @@ public sealed partial class Runner
             dropTrapped.Clear();
             dropNoWayFrom.Clear();
             dropNoWays.Clear();
+            wayRefused.Clear();
             silverWaits = goldWaits = false;
             EndDrop();
         }
@@ -232,10 +233,11 @@ public sealed partial class Runner
             // Only a trap-free way: a coffer isn't worth a trap.
             if (safeOptionalFailed)
             {
-                var ways = dropNoWays[dropGoing] = dropNoWays.GetValueOrDefault(dropGoing) + 1;
+                // Turned down without a new look: not one of its tries.
+                var ways = dropNoWays[dropGoing] = dropNoWays.GetValueOrDefault(dropGoing) + (safeStillRefused ? 0 : 1);
                 if (ways < DropWays) dropNoWayFrom[dropGoing] = player.Position;
-                if (ways == 1) Note($"Floor {floor}: no {(dropFar ? "short and quiet" : "trap-free")} way to that coffer from here, looking again on the way.");
-                else if (ways == DropWays) Note($"Floor {floor}: no {(dropFar ? "short and quiet" : "trap-free")} way to that coffer from anywhere we've been, leaving it.");
+                if (ways == 1 && !safeStillRefused) Note($"Floor {floor}: no {(dropFar ? "short and quiet" : "trap-free")} way to that coffer from here, looking again on the way.");
+                else if (ways == DropWays && !safeStillRefused) Note($"Floor {floor}: no {(dropFar ? "short and quiet" : "trap-free")} way to that coffer from anywhere we've been, leaving it.");
                 if (!TrapsKnown) dropTrapped.Add(dropGoing);
                 EndDrop();
                 return false;
@@ -315,10 +317,11 @@ public sealed partial class Runner
             {
                 if (o.BaseId != Dungeon.Current.GoldCoffer || !IsCoffer(o) || o.GameObjectId == dropGoing) continue;
                 var d = Vector3.Distance(o.Position, player.Position);
+                var guards = SleepersAround(o.Position, GuardRadius);
                 var why = dropTried.Contains(o.GameObjectId) ? "tried already"
                     : packedCoffersLeft.Contains(o.GameObjectId) ? "left for its guards"
                     : coffersGivenUp.Any(p => GameActions.FlatDistance(p, o.Position) < GivenUpAround) ? "given up around there"
-                    : SleepersAround(o.Position, GuardRadius).Count is > 0 and var guards ? $"{guards} asleep next to it"
+                    : guards.Count > 0 ? $"{guards.Count} asleep next to it, {(GameActions.Role == "Tank" ? "not for a tank" : WhyGuarded(guards, GameActions.HpRatio) ?? (d >= DropReach ? "too far to pull them" : "to be pulled away"))}"
                     : !FromAfar(o) && SleeperOnTheWay(player.Position, o.Position) ? "one asleep on the way"
                     : OnTheWayOut(o) || Owed(o) || NextToUs(o) || FreeWhileOff(o) || (droppedByMobs.Contains(o.GameObjectId) && d < reach) ? "free to fetch"
                     : !CofferDetour.Plenty(setToSpare) ? "off the way, and under 10 minutes to spare"

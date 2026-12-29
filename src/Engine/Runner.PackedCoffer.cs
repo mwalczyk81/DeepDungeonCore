@@ -164,7 +164,13 @@ public sealed partial class Runner
         else if (coffer != null)
         {
             var guards = SleepersAround(coffer.Position, GuardRadius);
-            if (guards.Count >= CofferGuards)
+            if (canLure && !packedCoffersLeft.Contains(coffer.GameObjectId) && guards.Count >= CofferGuards && GuardedLater(coffer, guards))
+            {
+                // Not written off from out here: they're pulled away once we're close enough (GuardedPrize).
+                BlockChests(true);
+                chestsOffForOne = true;
+            }
+            else if (guards.Count >= CofferGuards)
             {
                 // Cairn open: no pull for a coffer, the floor is done.
                 // A tank under Amnesia has no defensive for the ones that come along.
@@ -237,15 +243,17 @@ public sealed partial class Runner
         var gold = GameActions.Role != "Tank" && (Plan?.OpenChests ?? false);
         var votives = !VotiveRule.Late(SetTime, 8 - (floor - 1) % 10);
         var (prize, guards) = Plugin.ObjectTable
-            .Where(o => IsCoffer(o) && !packedCoffersLeft.Contains(o.GameObjectId)
-                        && (IsVotive(o) ? votives && !dropTried.Contains(o.GameObjectId) : gold && o.BaseId == Dungeon.Current.GoldCoffer)
+            // One tried already isn't opened with its guards gone either: a Lust left at three, and the one next to it killed for nothing.
+            .Where(o => IsCoffer(o) && !packedCoffersLeft.Contains(o.GameObjectId) && !dropTried.Contains(o.GameObjectId)
+                        && (IsVotive(o) ? votives : gold && o.BaseId == Dungeon.Current.GoldCoffer)
                         && Vector3.Distance(o.Position, player.Position) < (IsVotive(o) ? VotiveRule.GuardedReach : DropReach)
                         && NeverWakes(o.Position, KeepClearRule.TurnAt).Count == 0)
             .OrderByDescending(IsVotive).ThenBy(o => Vector3.Distance(o.Position, player.Position))
             .Select(o => (Prize: o, Guards: SleepersAround(o.Position, GuardRadius)))
-            .FirstOrDefault(c => (IsVotive(c.Prize) ? VotiveRule.GuardsWorth(c.Guards.Count, floor, GameActions.HpRatio)
-                                     : CofferDetour.GuardsWorth(c.Guards.Count, floor, Dungeon.Current.GuardedGoldUpTo, setToSpare, GameActions.HpRatio))
-                                 && !c.Guards.Any(n => Feared(n) || IsMimic(n) || KeptAtRange(n) || lureFailed.Contains(n.GameObjectId)));
+            .FirstOrDefault(c => IsVotive(c.Prize)
+                ? VotiveRule.GuardsWorth(c.Guards.Count, floor, GameActions.HpRatio)
+                  && !c.Guards.Any(n => Feared(n) || IsMimic(n) || KeptAtRange(n) || lureFailed.Contains(n.GameObjectId))
+                : WhyGuarded(c.Guards, GameActions.HpRatio) == null);
         if (prize == null) return false;
         EndSeek();
         var what = IsVotive(prize) ? "votive candelabra" : "gold coffer";
@@ -257,6 +265,29 @@ public sealed partial class Runner
         Note($"Floor {floor}: leaving that {what}.");
         return false;
     }
+
+    /// <summary>A gold coffer whose guards will be pulled away once it's within reach, HP aside: that comes back.</summary>
+    private bool GuardedLater(IGameObject coffer, List<IBattleNpc> guards)
+        => Snap.PassageActive && !behindSchedule && GameActions.Role != "Tank" && coffer.BaseId == Dungeon.Current.GoldCoffer
+           && !dropTried.Contains(coffer.GameObjectId) && WhyGuarded(guards, 1f) == null;
+
+    /// <summary>Why the guards of a gold coffer aren't pulled away with the way out open, null when they are.</summary>
+    private string? WhyGuarded(List<IBattleNpc> guards, float hp)
+    {
+        if (!CofferDetour.GuardsWorth(guards.Count, floor, Dungeon.Current.GuardedGoldUpTo, setToSpare, hp))
+            return guards.Count > 2 ? "too many" : floor > Dungeon.Current.GuardedGoldUpTo ? "not on this floor" : !CofferDetour.Plenty(setToSpare) ? "no time" : "HP too low for them";
+        foreach (var n in guards)
+        {
+            if (lureFailed.Contains(n.GameObjectId)) return $"{n.En()} couldn't be pulled";
+            if (IsMimic(n) || NeverWake(n) || KeptAtRange(n) || FoughtAlone(n)) return $"{n.En()} is left alone";
+            if (Feared(n) && !CofferDetour.DangerousGuardWorth(guards.Count, CompanyOf(n), floor >= Dungeon.Current.DeepFloor, hp))
+                return $"{n.En()} is dangerous";
+        }
+        return null;
+    }
+
+    private int CompanyOf(IBattleNpc n)
+        => SleepersAround(n.Position, n.HitboxRadius + AggroReach + 4f).Count(m => m.GameObjectId != n.GameObjectId);
 
     /// <summary>A tank taking packs, and more monsters around that spot than a pack: asleep or walking, not in the fight yet.</summary>
     private bool TooCrowded(Vector3 at, ulong except = 0)

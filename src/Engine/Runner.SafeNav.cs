@@ -415,6 +415,7 @@ public sealed unsafe partial class Runner
         safeTrapsLast = trapsLast;
         safeNothingElse = nothingElse;
         safeOptionalFailed = false;
+        safeStillRefused = false;
         safeOnlyIfFree = onlyIfFree;
         // No traps to mind and nobody asleep near the way: a plain walk. Not in the Palace, where the path is
         // checked for corridors the floor doesn't have (Runner.Atlas).
@@ -579,6 +580,13 @@ public sealed unsafe partial class Runner
         if (!trapsRounded && (pomanderTookEffect.Contains(Pomander.Sight) || (!GameActions.InCombat && (!safeOptional || safeFewTrapsOk))))
         {
             trapsRounded = true;
+            if (safeTrapsLast && wayRefused.Stands(safeGoal, player.Position, AsleepAt))
+            {
+                Plugin.Log.Debug("Floor {Floor}: the way to {What} was turned down before and nothing has changed, not looking again", floor, safeWhat);
+                safeStillRefused = true;
+                safeOptionalFailed = true;
+                return;
+            }
             GoRoundWalls(player.Position, roundTraps: true);
             return;
         }
@@ -598,6 +606,7 @@ public sealed unsafe partial class Runner
             && !CofferDetour.FarWayWorth(Length(me.Position, bestPath), AggroOnPath(me.Position, bestPath, safeGoal).Count))
         {
             Plugin.Log.Debug("Floor {Floor}: the way to {What} past possible traps is long or wakes someone, giving it up", floor, safeWhat);
+            RefuseWay(me.Position, bestPath);
             safeOptionalFailed = true;
             return;
         }
@@ -621,6 +630,21 @@ public sealed unsafe partial class Runner
 
     private bool safeFewTrapsOk;
     private bool safeTrapsLast;
+    private readonly WayRefused wayRefused = new();
+    /// <summary>Turned down for the same reason as before, without looking again.</summary>
+    private bool safeStillRefused;
+
+    private void RefuseWay(Vector3 from, IReadOnlyList<Vector3> path)
+    {
+        var woken = AggroOnPath(from, path, safeGoal);
+        var walk = Length(from, path);
+        Plugin.Log.Debug("Floor {Floor}: that way is {Walk:F0} y and wakes {Woken}", floor, walk, woken.Count == 0 ? "nobody" : string.Join(", ", woken.Select(z => z.Mob.En())));
+        wayRefused.Add(safeGoal, from, walk - CofferDetour.FarWalk, woken.Select(z => (z.Mob.GameObjectId, z.Mob.Position)));
+    }
+
+    private Vector3? AsleepAt(ulong id)
+        => Plugin.ObjectTable.SearchById(id) is Dalamud.Game.ClientState.Objects.Types.IBattleNpc { IsDead: false } n && !InFight(n) ? n.Position : null;
+
     private bool safeNothingElse;
 
     private int BearableTraps => TrapRule.Bearable(floor >= Dungeon.Current.DeepFloor, GameActions.HpRatio, false);
@@ -869,6 +893,7 @@ public sealed unsafe partial class Runner
             && !CofferDetour.FarWayWorth(Length(player.Position, path), AggroOnPath(player.Position, path, safeGoal).Count))
         {
             Plugin.Log.Debug("Floor {Floor}: the trap-free way to {What} is long or wakes someone, giving it up", floor, safeWhat);
+            RefuseWay(player.Position, path);
             safeOptionalFailed = true;
             return;
         }

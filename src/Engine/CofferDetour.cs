@@ -95,6 +95,13 @@ public static class CofferDetour
     public static bool GuardsWorth(int guards, int floor, int upTo, System.TimeSpan setToSpare, float hp)
         => guards is 1 or 2 && floor <= upTo && Plenty(setToSpare) && hp >= 0.7f;
 
+    /// <summary>
+    /// The only guard is one that has hurt us before: the same fight as any other on its own, so not with company near it, only
+    /// from nearly full HP, and never on the deep floors.
+    /// </summary>
+    public static bool DangerousGuardWorth(int guards, int companyNear, bool deep, float hp)
+        => guards == 1 && companyNear == 0 && !deep && hp >= 0.9f;
+
     /// <summary>The way there once planned: through the doors it can be far longer, and a coffer isn't worth waking anyone.</summary>
     public static bool FarWayWorth(float walk, int woken) => walk <= FarWalk && woken == 0;
 
