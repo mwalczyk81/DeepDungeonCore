@@ -2100,6 +2100,12 @@ public sealed unsafe partial class Runner
         if (!GameActions.Ready || GameActions.Occupied) return;
         if (now - floorStart < TimeSpan.FromSeconds(2)) return;
         if (now < stoneClearsUntil) return;
+        // In effect without us having seen it used (a plugin reload, or used before we started): a second one is wasted.
+        if (Snap.Active(Pomander.Intuition) && usedThisFloor.Add(Pomander.Intuition))
+        {
+            pomanderTookEffect.Add(Pomander.Intuition);
+            Plugin.Log.Info("Floor {Floor}: an Intuition is already in effect", floor);
+        }
         // Using one stops us for a second or more: not on the way to cover.
         if (dodgeHeld && hideGoal != null && Navmesh.Busy) return;
 

@@ -32,6 +32,9 @@ public sealed class PalaceSnapshot
     /// <summary>Count held of each pomander, by <see cref="Pomander"/> id.</summary>
     public readonly int[] Pomanders = new int[ItemKinds];
 
+    /// <summary>The game marks this pomander as in effect, by <see cref="Pomander"/> id.</summary>
+    public readonly bool[] PomandersActive = new bool[ItemKinds];
+
     /// <summary>Slot in the director's item list of each pomander, or -1.</summary>
     public readonly int[] PomanderSlots = new int[ItemKinds];
 
@@ -46,6 +49,7 @@ public sealed class PalaceSnapshot
     public int Bracket => AutoPalace.Dungeons.Dungeon.Current.Bracket(Floor);
 
     public int Count(Pomander p) => Pomanders[(int)p];
+    public bool Active(Pomander p) => PomandersActive[(int)p];
 }
 
 /// <summary>Reads the Palace of the Dead state straight from the game.</summary>
@@ -91,6 +95,7 @@ public static unsafe class Palace
     public static void Read(PalaceSnapshot s)
     {
         Array.Clear(s.Pomanders);
+        Array.Clear(s.PomandersActive);
         Array.Fill(s.PomanderSlots, -1);
         Array.Clear(s.Stones);
 
@@ -125,6 +130,7 @@ public static unsafe class Palace
             var id = (int)Dungeon.Current.ItemOfRow(map[i]);
             if (id == 0 || id >= s.Pomanders.Length) continue;
             s.Pomanders[id] = items[i].Count;
+            s.PomandersActive[id] = items[i].IsActive;
             s.PomanderSlots[id] = i;
         }
 

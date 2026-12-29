@@ -190,7 +190,7 @@ this file changes.
 - Gold on Palace of the Dead 101-179 with no Steel for the boss: up to 50 extra yalms.
 - A possible trap on every way there: tried again from other places, five times at most.
 - Monsters asleep around it: left, and taken once they're gone. A tank under Amnesia doesn't pull them out one by one when they are three or more.
-- Three of its pomander already held: one of ours is used first, if that isn't a waste and we can get to the coffer, and it is opened 2.5 seconds later. If a fight or the open exit gets in between, we go back for it within 2 minutes and 30 yalms. On floors without items it's left.
+- Three of its pomander already held: one of ours is used first, if that isn't a waste (one already in effect on this floor is) and we can get to the coffer, and it is opened 2.5 seconds later. If a fight or the open exit gets in between, we go back for it within 2 minutes and 30 yalms. On floors without items it's left.
 
 ## 13. Accursed Hoard
 
