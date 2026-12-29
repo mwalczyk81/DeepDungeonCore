@@ -38,6 +38,8 @@ public sealed partial class Runner
     private readonly Dictionary<ulong, string> silverWhy = [];
     /// <summary>A silver coffer close by that only wants more HP: rest up to it.</summary>
     private bool silverWaits;
+    /// <summary>The same for a gold one in another room, with the way out open.</summary>
+    private bool goldWaits;
     /// <summary>Coffers and candelabras we've had in plain sight on this floor: their room is one we were in, or looked into.</summary>
     private readonly HashSet<ulong> coffersMet = [];
     private int metFloor;
@@ -92,7 +94,7 @@ public sealed partial class Runner
             dropTrapped.Clear();
             dropNoWayFrom.Clear();
             dropNoWays.Clear();
-            silverWaits = false;
+            silverWaits = goldWaits = false;
             EndDrop();
         }
         // Late: VBM opens none any more. We take the ones right next to us or to the way out, or with time to spare on
@@ -107,6 +109,7 @@ public sealed partial class Runner
             || GameActions.Transformed || !GameActions.Ready
             || !(floorOverdue || behindSchedule || chestsOffStuck || (Plan?.OpenChests ?? false)) || cairnCoffer != 0 || lureTarget != 0)
         {
+            goldWaits = false;
             // Cut short (a monster jumped us on the way): not a try, it's gone back for after the fight.
             EndDrop(retry: true);
             return false;
@@ -134,8 +137,9 @@ public sealed partial class Runner
             dropTried.Remove(id);
         }
         ForgetGuardsGone();
-        silverWaits = false;
+        silverWaits = goldWaits = false;
         LookAround();
+        LookForGold();
         var coffers = Plugin.ObjectTable
             // The one we're on stays in whatever the clock says: chosen as one next to us, it isn't untried any more.
             .Where(o => IsCoffer(o) && !SilverUseless(o) && (!shortOfTime || o.GameObjectId == dropGoing || (IsVotive(o) && !lateForVotive) || NextToUs(o) || (o.BaseId == Dungeon.Current.GoldCoffer && OnTheWayOut(o)))
@@ -281,6 +285,33 @@ public sealed partial class Runner
                 if (silverWhy.TryGetValue(o.GameObjectId, out var last) && last == why) continue;
                 silverWhy[o.GameObjectId] = why;
                 Plugin.Log.Debug("Floor {Floor}: {What} at {X:F0},{Z:F0}, {D:F0} y: {Why}", floor, votive ? "votive candelabra" : "silver coffer", o.Position.X, o.Position.Z, d, why);
+            }
+        }
+
+        // The same for the gold ones once the way out is open: from here on those left are left for good.
+        void LookForGold()
+        {
+            if (!Snap.PassageActive || now - onCairnAt <= TimeSpan.FromSeconds(10)) return;
+            var deep = floor >= Dungeon.Current.DeepFloor;
+            foreach (var o in Plugin.ObjectTable)
+            {
+                if (o.BaseId != Dungeon.Current.GoldCoffer || !IsCoffer(o) || o.GameObjectId == dropGoing) continue;
+                var d = Vector3.Distance(o.Position, player.Position);
+                var why = dropTried.Contains(o.GameObjectId) ? "tried already"
+                    : packedCoffersLeft.Contains(o.GameObjectId) ? "left for its guards"
+                    : coffersGivenUp.Any(p => GameActions.FlatDistance(p, o.Position) < GivenUpAround) ? "given up around there"
+                    : SleepersAround(o.Position, GuardRadius).Count is > 0 and var guards ? $"{guards} asleep next to it"
+                    : !FromAfar(o) && SleeperOnTheWay(player.Position, o.Position) ? "one asleep on the way"
+                    : OnTheWayOut(o) || Owed(o) || NextToUs(o) || FreeWhileOff(o) || (droppedByMobs.Contains(o.GameObjectId) && d < reach) ? "free to fetch"
+                    : !CofferDetour.Plenty(setToSpare) ? "off the way, and under 10 minutes to spare"
+                    : d >= CofferDetour.FarReach ? "too far"
+                    : CofferDetour.RestForFar(deep, setToSpare, d, GameActions.HpRatio) ? "HP too low"
+                    : "free to fetch";
+                if (why == "HP too low") goldWaits = true;
+                if (silverWhy.TryGetValue(o.GameObjectId, out var last) && last == why) continue;
+                silverWhy[o.GameObjectId] = why;
+                Plugin.Log.Debug("Floor {Floor}: gold coffer at {X:F0},{Z:F0}, {D:F0} y, the way out open: {Why} (HP {Hp:P0}, {Spare:F0} min to spare)",
+                    floor, o.Position.X, o.Position.Z, d, why, GameActions.HpRatio, setToSpare.TotalMinutes);
             }
         }
 

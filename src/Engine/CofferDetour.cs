@@ -75,7 +75,16 @@ public static class CofferDetour
     /// </summary>
     /// <param name="deep">On the deep floors our HP must be nearly full.</param>
     public static bool Far(bool deep, System.TimeSpan setToSpare, float distance, float hp)
-        => Plenty(setToSpare) && distance < FarReach && hp >= (deep ? 0.9f : 0.8f);
+        => Plenty(setToSpare) && distance < FarReach && hp >= FarHp(deep);
+
+    public static float FarHp(bool deep) => deep ? 0.9f : 0.8f;
+
+    /// <summary>
+    /// Only our HP keeps us from it: rest first. A rest starts far lower by itself, and a last fight that ended between
+    /// the two left the coffer there.
+    /// </summary>
+    public static bool RestForFar(bool deep, System.TimeSpan setToSpare, float distance, float hp)
+        => !Far(deep, setToSpare, distance, hp) && Far(deep, setToSpare, distance, 1f);
 
     /// <summary>
     /// A gold coffer with one or two asleep next to it, once the way out is open: they're pulled out one by one first. A

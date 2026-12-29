@@ -709,7 +709,9 @@ public sealed unsafe partial class Runner
         if (UnsureExit && !GameActions.NoNaturalRegen && !recoveryUseless) return RecoveryRule.BeforeUnsureExit(holdingForRecovery);
         // Item Penalty: no potion and no pomander can save the next fight, so it starts from full.
         if (GameActions.ItemsBlocked && RecoveryRule.FullWithoutItems(GameActions.Role, floor)) return holdingForRecovery ? 0.95f : 0.85f;
-        return holdingForRecovery ? RecoveryRule.RestTo(GameActions.Role, Deep, Plan is { Caution: true }) : RecoverBelowHp();
+        var goal = holdingForRecovery ? RecoveryRule.RestTo(GameActions.Role, Deep, Plan is { Caution: true }) : RecoverBelowHp();
+        return goldWaits && dropFloor == floor && Snap.PassageActive && !GameActions.NoNaturalRegen && !recoveryUseless
+            ? Math.Max(goal, CofferDetour.FarHp(Deep) + 0.01f) : goal;
     }
 
     private DateTime lastPotion = DateTime.MinValue;
@@ -1663,6 +1665,8 @@ public sealed unsafe partial class Runner
             return;
         }
         if (OpenDroppedCoffers(now)) return;
+        // A gold one in another room that only wants more HP: before the walk to the way out.
+        if (goldWaits && HoldForRecovery(now)) return;
         if (SweepRooms(now)) return;
         if (GameActions.Player is { } looker && AtlasLookout(now, looker)) return;
 
