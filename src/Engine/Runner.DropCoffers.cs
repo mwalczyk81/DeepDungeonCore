@@ -33,6 +33,12 @@ public sealed partial class Runner
     private readonly Dictionary<ulong, int> dropNoWays = [];
     private const float DropAnotherWay = 10f;
     private const int DropWays = 5;
+    /// <summary>The floor where those refused for possible traps got another try, now that a few may be passed.</summary>
+    private int dropPastTrapsFloor;
+
+    private bool PastTrapsFor(IGameObject o) => o.BaseId == Dungeon.Current.GoldCoffer && GoldPastTraps;
+
+    private bool GoldPastTraps => TrapRule.ForGold(Snap.PassageActive, floor >= Dungeon.Current.DeepFloor, CofferDetour.Plenty(setToSpare), GameActions.HpRatio, TrapsKnown);
     private readonly HashSet<ulong> cofferFirstSeen = [];
     private readonly HashSet<ulong> droppedByMobs = [];
     private readonly Dictionary<ulong, string> silverWhy = [];
@@ -91,6 +97,7 @@ public sealed partial class Runner
             cofferFirstSeen.Clear();
             droppedByMobs.Clear();
             silverWhy.Clear();
+            dropPastTrapsFloor = 0;
             dropTrapped.Clear();
             dropNoWayFrom.Clear();
             dropNoWays.Clear();
@@ -124,6 +131,17 @@ public sealed partial class Runner
                         && (GameActions.InCombat || (outOfCombatSince != DateTime.MinValue && now - outOfCombatSince < TimeSpan.FromSeconds(10)))
                         && Vector3.Distance(c.Position, player.Position) < 15f;
             if (fresh) droppedByMobs.Add(c.GameObjectId);
+        }
+        if (dropTrapped.Count > 0 && GoldPastTraps && dropPastTrapsFloor != floor)
+        {
+            dropPastTrapsFloor = floor;
+            foreach (var id in dropTrapped)
+            {
+                dropNoWayFrom.Remove(id);
+                dropNoWays.Remove(id);
+            }
+            dropTried.ExceptWith(dropTrapped);
+            dropTrapped.Clear();
         }
         if (dropTrapped.Count > 0 && TrapsKnown)
         {
@@ -169,7 +187,7 @@ public sealed partial class Runner
                 EndDrop(retry: SilverTooRisky(player));
                 return false;
             }
-            if (now - dropGoingSince > TimeSpan.FromSeconds(dropFar ? 30 : target.BaseId == Dungeon.Current.SilverCoffer && HuntingSilver ? 20 : 15))
+            if (now - dropGoingSince > TimeSpan.FromSeconds(dropFar || PastTrapsFor(target) ? 30 : target.BaseId == Dungeon.Current.SilverCoffer && HuntingSilver ? 20 : 15))
             {
                 Note($"Floor {floor}: couldn't get to the coffer, leaving it.");
                 Navmesh.Stop();
@@ -222,7 +240,7 @@ public sealed partial class Runner
                 EndDrop();
                 return false;
             }
-            if (!Navmesh.Busy && !SafeNavBusy) SafeMoveTo(target.Position, "a coffer", now, optional: true, onlyIfFree: dropFar);
+            if (!Navmesh.Busy && !SafeNavBusy) SafeMoveTo(target.Position, "a coffer", now, optional: true, onlyIfFree: dropFar, trapsLast: PastTrapsFor(target));
             return true;
         }
 

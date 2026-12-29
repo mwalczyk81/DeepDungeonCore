@@ -400,15 +400,17 @@ public sealed unsafe partial class Runner
     }
 
     /// <summary>Starts walking to <paramref name="goal"/>, planning around traps first. False if nothing was started.</summary>
-    /// <remarks><paramref name="nothingElse"/>: nothing left to do around here, so a way past more possible traps will do.</remarks>
-    private bool SafeMoveTo(Vector3 goal, string what, DateTime now, bool optional = false, bool fewTrapsOk = false, bool nothingElse = false, bool onlyIfFree = false)
+    /// <remarks><paramref name="nothingElse"/>: nothing left to do around here, so a way past more possible traps will do.
+    /// <paramref name="trapsLast"/>: past a few possible traps, but only with no way without, however much longer.</remarks>
+    private bool SafeMoveTo(Vector3 goal, string what, DateTime now, bool optional = false, bool fewTrapsOk = false, bool nothingElse = false, bool onlyIfFree = false, bool trapsLast = false)
     {
         if (safeTask != null || safeWaitFor != null || roundWalls != null) return true;
         var player = GameActions.Player;
         if (player == null) return false;
 
         safeOptional = optional;
-        safeFewTrapsOk = fewTrapsOk || nothingElse;
+        safeFewTrapsOk = fewTrapsOk || nothingElse || trapsLast;
+        safeTrapsLast = trapsLast;
         safeNothingElse = nothingElse;
         safeOptionalFailed = false;
         safeOnlyIfFree = onlyIfFree;
@@ -590,6 +592,13 @@ public sealed unsafe partial class Runner
         cleanDeadly = bestPath != null && GameActions.Player is { } p
                       && AggroOnPath(p.Position, bestPath, safeGoal).Any(z => NeverWake(z.Mob));
         if (RefuseDeadly(now)) return;
+        if (safeTrapsLast && bestPath != null && GameActions.Player is { } me
+            && !CofferDetour.FarWayWorth(Length(me.Position, bestPath), AggroOnPath(me.Position, bestPath, safeGoal).Count))
+        {
+            Plugin.Log.Debug("Floor {Floor}: the way to {What} past possible traps is long or wakes someone, giving it up", floor, safeWhat);
+            safeOptionalFailed = true;
+            return;
+        }
         // Allowed to (the way round to a monster we're stuck on): past a few possible traps, healthy and
         // up to 100, rather than refusing walk after walk.
         if (safeOptional && safeFewTrapsOk && bestHits <= WalkTraps)
@@ -609,6 +618,7 @@ public sealed unsafe partial class Runner
     }
 
     private bool safeFewTrapsOk;
+    private bool safeTrapsLast;
     private bool safeNothingElse;
 
     private int BearableTraps => TrapRule.Bearable(floor >= Dungeon.Current.DeepFloor, GameActions.HpRatio, false);
@@ -819,7 +829,7 @@ public sealed unsafe partial class Runner
     private void GoRoundWalls(Vector3 from, bool roundTraps = false)
     {
         roundTrapsSince = roundTraps ? DateTime.UtcNow : null;
-        var reach = roundTraps && MaybeTraps && bestPath != null ? TrapRule.LongestRound(Length(from, bestPath)) : 60f + 2f * GameActions.FlatDistance(from, safeGoal);
+        var reach = roundTraps && safeTrapsLast ? CofferDetour.FarWalk : roundTraps && MaybeTraps && bestPath != null ? TrapRule.LongestRound(Length(from, bestPath)) : 60f + 2f * GameActions.FlatDistance(from, safeGoal);
         var goal = safeGoal;
         var shut = roundTraps ? TrapSpots().Where(t => GameActions.FlatDistance(t, goal) >= 2.5f).ToList() : null;
         roundWalls = new(from, reach, StepsFrom(from, reach, shut), spot => GameActions.FlatDistance(spot, goal) < 2.5f, goal);
@@ -846,12 +856,20 @@ public sealed unsafe partial class Runner
         if (player == null || GameActions.InCombat) { roundWalls = null; return; }
         var started = Stopwatch.GetTimestamp();
         // Between traps, no longer than a few seconds: we stand still meanwhile.
-        var late = roundTrapsSince is { } since && now - since > TimeSpan.FromSeconds(MaybeTraps ? 3 : 6);
+        var late = roundTrapsSince is { } since && now - since > TimeSpan.FromSeconds(MaybeTraps && !safeTrapsLast ? 3 : 6);
         if (!roundWalls!.Run(() => Stopwatch.GetElapsedTime(started).TotalMilliseconds > 3) && !late) return;
         var (path, looked) = (roundWalls.Path, roundWalls.Looked);
         roundWalls = null;
         Plugin.Log.Debug("Floor {Floor}: way round the {Of} to {What}: {Path} ({Cells} cells)", floor, roundTrapsSince == null ? "walls" : MaybeTraps ? "possible traps" : "traps shown", safeWhat,
             path == null ? "none" : string.Join(" > ", path.Select(p => $"{p.X:F1}, {p.Z:F1}")), looked);
+        // There is a way without traps: that one or none.
+        if (path != null && roundTrapsSince != null && safeTrapsLast
+            && !CofferDetour.FarWayWorth(Length(player.Position, path), AggroOnPath(player.Position, path, safeGoal).Count))
+        {
+            Plugin.Log.Debug("Floor {Floor}: the trap-free way to {What} is long or wakes someone, giving it up", floor, safeWhat);
+            safeOptionalFailed = true;
+            return;
+        }
         if (path != null && roundTrapsSince != null && MaybeTraps && bestPath != null
             && !TrapRule.RoundIsBetter(AggroOnPath(player.Position, path, safeGoal).Count, AggroOnPath(player.Position, bestPath, safeGoal).Count))
         {

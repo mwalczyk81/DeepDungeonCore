@@ -100,7 +100,7 @@ public sealed partial class Runner
         SetStep(Phase.Exploring, $"Floor {floor}: coffer by the {Dungeon.Current.PassageName} ({d:F0} y)");
         if (d > CofferReach)
         {
-            // No trap-free way there: not worth a pomander or a trap.
+            // No way there: not worth a pomander, nor a trap but for gold (TrapRule.ForGold).
             if (safeOptionalFailed)
             {
                 safeOptionalFailed = false;
@@ -109,7 +109,7 @@ public sealed partial class Runner
                 return false;
             }
             if (!Navmesh.Busy && !SafeNavBusy && ActionReady(2))
-                SafeMoveTo(coffer.Position, PassageCofferWalk, now, optional: true);
+                SafeMoveTo(coffer.Position, PassageCofferWalk, now, optional: true, trapsLast: PastTrapsFor(coffer));
             return true;
         }
 

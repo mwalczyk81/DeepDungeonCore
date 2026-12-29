@@ -14,6 +14,13 @@ public static class TrapRule
             : 1;
 
     /// <summary>
+    /// A gold coffer past possible traps, when there's no way without: only with the way out open, minutes to spare and HP for
+    /// one going off, never on the deep floors, nor past traps a Sight has shown. How many is <see cref="Bearable"/>'s.
+    /// </summary>
+    public static bool ForGold(bool exitOpen, bool deep, bool timeToSpare, float hp, bool trapsShown)
+        => exitOpen && !deep && timeToSpare && hp >= 0.8f && !trapsShown;
+
+    /// <summary>
     /// The longest way round instead of one past possible traps: about seven seconds more. Few of those walks set one off, so
     /// not at any price.
     /// </summary>
